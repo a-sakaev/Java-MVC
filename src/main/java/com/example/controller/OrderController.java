@@ -8,6 +8,7 @@ import com.example.model.Order;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,12 +20,14 @@ public class OrderController {
 
     private final OrderService service;
 
+    @PreAuthorize("hasAnyRole('USER','MODERATOR','SUPER_ADMIN')")
     @GetMapping
     @JsonView(Views.UserDetails.class)
     public List<Order> getUserOrders(@PathVariable Long userId) {
         return service.getAllByUserId(userId);
     }
 
+    @PreAuthorize("hasAnyRole('USER','MODERATOR','SUPER_ADMIN')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @JsonView(Views.UserDetails.class)
@@ -32,6 +35,7 @@ public class OrderController {
         return service.createForUser(userId, dto);
     }
 
+    @PreAuthorize("hasAnyRole('MODERATOR','SUPER_ADMIN')")
     @DeleteMapping("/{orderId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteOrder(@PathVariable Long userId, @PathVariable Long orderId) {
